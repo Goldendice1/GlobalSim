@@ -1,0 +1,74 @@
+name: Deploy Team Trials Swap Tester
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-team-trials-swap.yml"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - "data/course_data.json"
+      - "data/course_geometry/**"
+      - "data/skill_data.json"
+      - "data/v70-skill-data.json"
+      - "examples/v77-settings.json"
+      - "src/**"
+      - "tools/team_trials_swap/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust and WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build simulator WebAssembly
+        run: cargo build --release --locked --manifest-path tools/team_trials_swap/wasm/Cargo.toml --target wasm32-unknown-unknown
+
+      - name: Assemble Pages site
+        run: |
+          mkdir -p _site/data/course_geometry _site/examples _site/tools/team_trials_swap
+          cp tools/team_trials_swap/site/* _site/
+          cp tools/team_trials_swap/styles.css _site/styles.css
+          cp tools/team_trials_swap/character_data.json _site/character_data.json
+          cp target/wasm32-unknown-unknown/release/team_trials_swap_wasm.wasm _site/team_trials_swap_wasm.wasm
+          cp tools/team_trials_swap/core.py tools/team_trials_swap/__init__.py tools/team_trials_swap/race_instance_courses.json _site/tools/team_trials_swap/
+          cp data/course_data.json data/skill_data.json data/v70-skill-data.json _site/data/
+          cp examples/v77-settings.json _site/examples/
+          cp data/course_geometry/*.json _site/data/course_geometry/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
