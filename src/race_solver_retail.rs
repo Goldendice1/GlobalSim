@@ -636,7 +636,7 @@ impl RaceSolver {
         self.hp.init(&self.horse);
         let p = &config.physics;
         let aptitude =
-            ([10500u32, 10000, 9000, 8000, 6000, 4000, 2000, 1000][self.horse.distance_aptitude as usize] as f32 * 0.0001_f32);
+            [10500u32, 10000, 9000, 8000, 6000, 4000, 2000, 1000][self.horse.distance_aptitude as usize] as f32 * 0.0001_f32;
         self.base_target_speed = [0, 1, 2].map(|phase| {
             p.base_target_speed(
                 self.horse.speed as f32,
@@ -940,7 +940,7 @@ impl RaceSolver {
                 self.horse.speed as f32,
                 self.horse.guts as f32,
                 self.horse.strategy as usize,
-                ([10500u32, 10000, 9000, 8000, 6000, 4000, 2000, 1000][self.horse.distance_aptitude as usize] as f32 * 0.0001_f32),
+                [10500u32, 10000, 9000, 8000, 6000, 4000, 2000, 1000][self.horse.distance_aptitude as usize] as f32 * 0.0001_f32,
                 self.course.distance as f32,
             );
             self.hp

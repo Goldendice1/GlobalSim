@@ -4,13 +4,22 @@
 //! are reused only when each request's installed data matches exactly; standalone requests
 //! without skillData use the bundled reference table.
 
+// Retain internal reference and experimental helpers that are not reached by
+// the current JSON-lines worker but remain covered by unit tests or research paths.
+#[allow(dead_code)]
 mod activation_conditions;
+#[allow(dead_code)]
 mod activation_sample_policy;
+#[allow(dead_code)]
 mod condition_parser;
+#[allow(dead_code)]
 mod course_data;
 mod conserve_power;
+#[allow(dead_code)]
 mod horse_types;
+#[allow(dead_code)]
 mod hp_policy;
+#[allow(dead_code)]
 mod json;
 mod replay_worker;
 mod replay_frames;
@@ -24,20 +33,28 @@ mod geometry_registry;
 #[cfg(feature = "external-geometry")]
 pub use geometry_registry::register_course_geometry;
 pub use replay_frames::ReplayFrames;
+#[allow(dead_code)]
 mod race_field;
+#[allow(dead_code)]
 mod race_parameters;
+#[allow(dead_code)]
 mod race_solver;
 mod lane_selection;
+#[allow(dead_code)]
 mod race_solver_builder;
 mod random_gen;
 mod retail_random;
 mod rushing;
+#[allow(dead_code)]
 mod retail_initialization;
+#[allow(dead_code)]
 mod retail_physics;
 mod retail_states;
 mod retail_sort;
 mod retail_spurt;
+#[allow(dead_code)]
 mod retail_geometry;
+#[allow(dead_code)]
 mod retail_lane;
 mod retail_position_keep;
 mod overtaking;
@@ -351,6 +368,7 @@ fn parse_race_spec(v: &Value) -> Result<RaceSpec, String> {
 /// `_STRATEGY_IDS.get(spec["horses"][i]["strategy"], 2)` in Python: an
 /// *exact*, case-sensitive string match against the raw input (not the
 /// parsed `Strategy` enum, which is case-insensitive and accepts "SASHI").
+#[allow(dead_code)]
 fn strategy_id_for_output(raw: &str) -> f64 {
     match raw {
         "Nige" => 1.0,
@@ -1154,6 +1172,7 @@ const SPARSE_STRIDE: usize = 16;
 // Keep numeric snapshots until output selection. Most replay frames are never
 // sent; constructing JSON objects for those frames only allocates and discards.
 impl ReplayFrame {
+    #[allow(dead_code)]
     fn into_json(self) -> Value {
         Value::RaceFrame(Box::new(self))
     }

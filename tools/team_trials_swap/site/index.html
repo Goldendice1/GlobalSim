@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Trials Swap Tester</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./pages-app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">TT</div>
+      <div>
+        <p class="eyebrow">GLOBALSIM · WEBASSEMBLY TEST</p>
+        <h1>Team Trials Swap Tester</h1>
+        <p class="hero-copy">Compare replacement builds against your recorded Team Trials matchups.</p>
+      </div>
+    </header>
+
+    <section class="notice" aria-label="Scoring model notice">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <p><strong>Modeled points, not official game totals.</strong> The report includes finish, skill, start, style-lead, dark-horse, rushing, ace, and all-three bonuses. Standard-time, winning-margin, support, opponent-rating, and streak bonuses are excluded. Skill definitions missing from the audited v70 table use the bundled legacy table. Your match files include recorded scores and streak data, but each comparison uses new seeds, so the other races are simulated too.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="import-title">
+      <div class="section-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="import-title">Import your Team Trials folder</h2>
+          <p>Choose the folder containing exported match JSON. Files remain in this browser.</p>
+        </div>
+      </div>
+      <label class="file-drop" for="trial-folder">
+        <span class="upload-mark" aria-hidden="true">+</span>
+        <span><strong>Choose a folder</strong><small>Team Trials JSON · five races per match</small></span>
+        <input id="trial-folder" type="file" accept=".json,application/json" webkitdirectory directory multiple>
+      </label>
+      <div id="import-status" class="inline-status" role="status">Loading the browser simulator when you import a folder.</div>
+      <div id="import-summary" class="summary-strip hidden"></div>
+      <div id="mapping-warning" class="warning hidden"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="runner-title">
+      <div class="section-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2 id="runner-title">Choose the runner to replace</h2>
+          <p>The roster comes from the newest match file. History search stops at the first file where this runner is absent.</p>
+        </div>
+      </div>
+      <label class="field-label" for="runner-select">Your runner</label>
+      <select id="runner-select" disabled>
+        <option value="">Import a folder to load your roster</option>
+      </select>
+      <div id="character-warning" class="warning hidden"></div>
+      <div id="runner-details" class="runner-details hidden"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="candidate-title">
+      <div class="section-heading">
+        <span class="step-number">03</span>
+        <div>
+          <h2 id="candidate-title">Add replacement builds</h2>
+          <p>Upload up to 10 JSON builds. Each replacement uses the same sample seeds as the original.</p>
+        </div>
+      </div>
+      <label class="file-drop compact" for="candidate-files">
+        <span class="upload-mark" aria-hidden="true">+</span>
+        <span><strong>Choose replacement JSON</strong><small>One or more build files</small></span>
+        <input id="candidate-files" type="file" accept=".json,application/json" multiple>
+      </label>
+      <div id="candidate-list" class="candidate-list"></div>
+    </section>
+
+    <section class="panel settings-panel" aria-labelledby="settings-title">
+      <div class="section-heading">
+        <span class="step-number">04</span>
+        <div>
+          <h2 id="settings-title">Set the sample size</h2>
+          <p>Samples are distributed as evenly as possible across matching match files.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <label>
+          <span class="field-label">Target samples</span>
+          <input id="sample-count" type="number" min="1" max="5000" value="500">
+          <small class="field-hint">At least one sample is run per matching file.</small>
+        </label>
+        <label>
+          <span class="field-label">Seed base <span class="optional">(optional)</span></span>
+          <input id="seed-base" type="number" min="0" max="2147483647" placeholder="Random on each run">
+          <small class="field-hint">Set a value to reproduce the sample sequence.</small>
+        </label>
+      </div>
+      <button id="run-button" class="primary-button" type="button" disabled>
+        <span aria-hidden="true">▶</span> Run comparison
+      </button>
+      <div id="job-status" class="job-status hidden" role="status">
+        <div class="progress-label"><span id="job-message">Preparing...</span><span id="progress-value">0%</span></div>
+        <progress id="job-progress" max="1" value="0"></progress>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel results-panel hidden" aria-labelledby="results-title">
+      <div class="section-heading">
+        <span class="step-number result-step">✓</span>
+        <div>
+          <h2 id="results-title">Comparison results</h2>
+          <p id="results-subtitle"></p>
+        </div>
+      </div>
+      <div id="scenario-results" class="scenario-results"></div>
+      <p id="result-footnote" class="result-footnote"></p>
+    </section>
+
+    <footer>Simulation runs locally in this browser using Rust WebAssembly. Pyodide is loaded from jsDelivr; match and build files are not sent to it or any server. Character portraits load from UmamusumeDB, which receives the requested outfit IDs.</footer>
+  </main>
+</body>
+</html>
